@@ -29,7 +29,7 @@ export function MessageList({ messages, isLoading, streamingContent }: Props) {
                 {messages.map((msg) => (
                     <MessageBubble key={msg.id} role={msg.role} content={msg.content} />
                 ))}
-                {isLoading && streamingContent !== undefined && (
+                {isLoading && !!streamingContent && (
                     <MessageBubble role="assistant" content={streamingContent} streaming />
                 )}
                 {isLoading && streamingContent === "" && (

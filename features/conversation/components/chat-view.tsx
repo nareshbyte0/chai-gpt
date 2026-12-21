@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageList } from "./message-list";
 import { ChatInput } from "./chat-input";
@@ -24,6 +24,7 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
     const [messages, setMessages] = useState<Message[]>(initialMessages);
     const [streamingContent, setStreamingContent] = useState<string>("");
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const abortRef = useRef<AbortController | null>(null);
 
     const handleSend = useCallback(
@@ -39,6 +40,7 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
 
             setMessages((prev) => [...prev, userMessage]);
             setIsLoading(true);
+            setError(null);
             setStreamingContent("");
 
             const controller = new AbortController();
@@ -62,7 +64,9 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
                 });
 
                 if (!res.ok || !res.body) {
-                    throw new Error("Failed to get response");
+                    throw new Error(res.status === 503
+                        ? "Chat is not configured. Please contact the app owner."
+                        : "Could not get a reply. Please try again.");
                 }
 
                 const reader = res.body.getReader();
@@ -74,6 +78,10 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
                     if (done) break;
                     accumulated += decoder.decode(value, { stream: true });
                     setStreamingContent(accumulated);
+                }
+                accumulated += decoder.decode();
+                if (!accumulated.trim()) {
+                    throw new Error("The chat provider returned an empty reply");
                 }
 
                 // Add final assistant message to list
@@ -98,6 +106,9 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
             } catch (err) {
                 if ((err as Error).name !== "AbortError") {
                     console.error("Chat error:", err);
+                    setError(err instanceof Error && err.message.startsWith("Chat is not configured")
+                        ? err.message
+                        : "Could not get a reply. Please try again.");
                 }
             } finally {
                 setIsLoading(false);
@@ -127,6 +138,7 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
                 isLoading={isLoading}
                 streamingContent={streamingContent}
             />
+            {error && <p role="alert" className="px-6 py-2 text-sm text-destructive">{error}</p>}
             <ChatInput
                 onSend={handleSend}
                 isLoading={isLoading}
