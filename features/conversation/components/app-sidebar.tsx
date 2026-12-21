@@ -59,3 +59,4 @@ export function AppSidebar({ conversations }: Props) {
         </aside>
     );
 }
+

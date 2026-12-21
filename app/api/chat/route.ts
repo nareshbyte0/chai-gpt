@@ -3,8 +3,6 @@ import { streamText } from "ai";
 import { auth } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
-
 const SYSTEM_PROMPT = `You are ChaiGPT, a helpful, friendly, and knowledgeable AI assistant. 
 You are concise yet thorough, and you format your responses clearly using markdown when appropriate.
 Always be honest about your limitations.`;
@@ -93,3 +91,4 @@ export async function POST(request: Request) {
         return new Response("Internal Server Error", { status: 500 });
     }
 }
+

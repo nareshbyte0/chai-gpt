@@ -135,3 +135,4 @@ export function ChatView({ conversationId, initialMessages, conversationTitle }:
         </div>
     );
 }
+

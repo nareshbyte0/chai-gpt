@@ -18,3 +18,4 @@ export function useDeleteConversation() {
 
     return { deleteConversation, isPending };
 }
+

@@ -17,6 +17,7 @@ export default function Home() {
             <Button
                 size="lg"
                 className="gap-2"
+                nativeButton={false}
                 render={<Link href="/chat/new" />}
             >
                 <MessageSquarePlus className="h-5 w-5" />

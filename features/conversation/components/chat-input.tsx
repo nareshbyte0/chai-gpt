@@ -81,3 +81,4 @@ export function ChatInput({ onSend, isLoading, onStop }: Props) {
         </div>
     );
 }
+
