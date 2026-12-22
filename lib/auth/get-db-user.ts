@@ -1,8 +1,9 @@
 import { currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db";
 import { syncUserFromClerk } from "@/features/auth/action/sync-user";
+import { cache } from "react";
 
-export async function getDbUser() {
+export const getDbUser = cache(async function getDbUser() {
     const clerkUser = await currentUser();
 
     if (!clerkUser) {
@@ -18,5 +19,5 @@ export async function getDbUser() {
     }
 
     return user;
-}
+});
 

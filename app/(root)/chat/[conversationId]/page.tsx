@@ -20,8 +20,10 @@ export default async function ChatPage({ params }: Props) {
 
     return (
         <ChatView
+            key={conversation.id}
             conversationId={conversation.id}
             initialMessages={conversation.messages}
+            hasEarlier={conversation.hasEarlier}
             conversationTitle={conversation.title}
         />
     );
